@@ -1,0 +1,156 @@
+/* ══════════════════════════════════════════════════════
+   base.css  —  Japanese Resume Builder Shared Styles
+   ══════════════════════════════════════════════════════ */
+
+:root {
+  --cream:       #faf8f3;
+  --parchment:   #f2ede3;
+  --blush:       #fde8e4;
+  --sakura:      #e8a0a8;
+  --red:         #c0392b;
+  --crimson:     #a0202b;
+  --ink:         #1a1410;
+  --charcoal:    #2d2520;
+  --warm-grey:   #7a6f68;
+  --line:        #e0d8ce;
+  --mint:        #d4ede6;
+  --mint-dark:   #2a8c72;
+  --gold:        #c8a96e;
+  --gold-light:  #f0e5c8;
+  --sky:         #d8eaf7;
+  --sky-dark:    #2563a8;
+  --lavender:    #ece8f7;
+  --purple:      #5b4fcf;
+  --shadow-s:    0 2px 12px rgba(80,50,30,.08);
+  --shadow-m:    0 8px 32px rgba(80,50,30,.12);
+  --shadow-l:    0 20px 60px rgba(80,50,30,.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  background: var(--cream);
+  color: var(--ink);
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: .025; pointer-events: none; z-index: 0;
+}
+
+/* Petal canvas */
+#petal-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5; }
+
+.page { position: relative; z-index: 1; }
+
+/* ── TYPOGRAPHY ── */
+.section-label {
+  display: flex; align-items: center; gap: 1rem;
+  font-family: 'DM Mono', monospace; font-size: .72rem;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--warm-grey);
+  margin-bottom: .75rem;
+}
+.section-label::before { content: ''; display: block; width: 32px; height: 1px; background: var(--sakura); }
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700; line-height: 1.1; letter-spacing: -.02em;
+  margin-bottom: .75rem;
+}
+.section-title span { color: var(--crimson); }
+
+/* ── NAVIGATION LOGO ── */
+.nav-logo {
+  font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800;
+  color: var(--ink); text-decoration: none; letter-spacing: -.02em;
+}
+.nav-logo span { color: var(--crimson); font-weight: 400; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+
+/* ── BUTTONS ── */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: .6rem;
+  background: var(--ink); color: var(--cream);
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem;
+  padding: .9rem 2rem; border-radius: 12px; border: none; cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(26,20,16,.2);
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(26,20,16,.3); background: var(--crimson); }
+.btn-primary span  { font-weight: 300; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+
+.btn-generate { background: var(--crimson); font-size: 1rem; padding: 1rem 2.4rem; }
+.btn-generate:hover { background: #80181e; }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: white; color: var(--charcoal);
+  font-family: 'DM Mono', monospace; font-size: .78rem;
+  padding: .8rem 1.4rem; border-radius: 12px; border: 1.5px solid var(--line);
+  cursor: pointer; text-decoration: none;
+  transition: border-color .2s, transform .2s;
+}
+.btn-ghost:hover { border-color: var(--sakura); transform: translateY(-1px); }
+
+.btn-ghost-sm {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: white; color: var(--charcoal);
+  font-family: 'DM Mono', monospace; font-size: .72rem;
+  padding: .6rem 1.1rem; border-radius: 10px; border: 1.5px solid var(--line);
+  cursor: pointer; text-decoration: none;
+  transition: border-color .2s;
+}
+.btn-ghost-sm:hover { border-color: var(--sakura); }
+
+.btn-download {
+  display: inline-flex; align-items: center; gap: .6rem;
+  background: var(--crimson); color: white;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: .88rem;
+  padding: .7rem 1.5rem; border-radius: 10px; text-decoration: none;
+  transition: transform .2s, box-shadow .2s; box-shadow: 0 4px 16px rgba(160,32,43,.25);
+}
+.btn-download:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(160,32,43,.4); }
+
+.btn-download-lg { padding: .95rem 2rem; font-size: 1rem; border-radius: 14px; }
+
+/* ── INFO BANNER ── */
+.info-banner {
+  background: var(--blush); border-left: 3px solid var(--sakura);
+  border-radius: 0 10px 10px 0; padding: .85rem 1.2rem;
+  font-size: .9rem; color: var(--charcoal); margin-bottom: 1.5rem;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .4; transform: scale(.7); }
+}
+
+.fade-in { opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* ── KICKER / BADGE ── */
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: .6rem;
+  background: var(--blush); border: 1px solid var(--sakura);
+  border-radius: 999px; padding: .3rem 1rem;
+  font-family: 'DM Mono', monospace; font-size: .7rem;
+  color: var(--crimson); letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.hero-kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--crimson); animation: pulse 2s infinite; }
+
+/* ── JP FONT ── */
+.jp-font { font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic Pro', sans-serif; }

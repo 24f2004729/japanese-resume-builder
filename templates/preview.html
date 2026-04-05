@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Your Resume Preview — 履歴書 Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/preview.css') }}"/>
+</head>
+<body>
+<canvas id="petal-canvas"></canvas>
+<div class="page">
+
+  <!-- ── TOP BAR ── -->
+  <header class="preview-header">
+    <a href="{{ url_for('index') }}" class="nav-logo">履歴書 <span>Builder</span></a>
+    <div class="header-actions">
+      <a href="{{ url_for('build_step', step=1) }}" class="btn-ghost-sm">← Edit</a>
+      <a href="{{ url_for('download_pdf') }}" class="btn-download">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF
+      </a>
+    </div>
+  </header>
+
+  <!-- ── HERO STRIP ── -->
+  <div class="preview-hero">
+    <div class="preview-hero-inner">
+      <div class="hero-kicker"><span class="dot"></span>Resume Ready</div>
+      <h1>Your <em>Bilingual</em> Resume</h1>
+      <p>Review your English input alongside the AI-generated Japanese. Download when you're happy!</p>
+    </div>
+  </div>
+
+  <!-- ── COLUMN LABELS ── -->
+  <div class="col-labels">
+    <div class="col-label en">🇬🇧 English (Your Input)</div>
+    <div class="col-label jp">🇯🇵 日本語 (AI Generated)</div>
+  </div>
+
+  <!-- ── SECTIONS ── -->
+  <div class="preview-sections">
+
+    <!-- PERSONAL INFO -->
+    <div class="preview-section fade-in">
+      <div class="section-hdr"><span class="sec-num">01</span>Personal Information <span class="sec-jp">基本情報</span></div>
+      <div class="bi-row">
+        <div class="bi-en">
+          <div class="info-grid">
+            <div class="ig-row"><span class="ig-label">Name</span><span class="ig-val">{{ result.personal_en.name }}</span></div>
+            {% if result.personal_en.dob %}<div class="ig-row"><span class="ig-label">Date of Birth</span><span class="ig-val">{{ result.personal_en.dob }}</span></div>{% endif %}
+            {% if result.personal_en.gender %}<div class="ig-row"><span class="ig-label">Gender</span><span class="ig-val">{{ result.personal_en.gender }}</span></div>{% endif %}
+            <div class="ig-row"><span class="ig-label">Phone</span><span class="ig-val">{{ result.personal_en.phone }}</span></div>
+            <div class="ig-row"><span class="ig-label">Email</span><span class="ig-val">{{ result.personal_en.email }}</span></div>
+            <div class="ig-row"><span class="ig-label">Address</span><span class="ig-val">{{ result.personal_en.address }}</span></div>
+            {% if result.personal_en.station %}<div class="ig-row"><span class="ig-label">Nearest Station</span><span class="ig-val">{{ result.personal_en.station }}</span></div>{% endif %}
+            {% if result.personal_en.linkedin %}<div class="ig-row"><span class="ig-label">LinkedIn</span><span class="ig-val">{{ result.personal_en.linkedin }}</span></div>{% endif %}
+          </div>
+        </div>
+        <div class="bi-jp">
+          <div class="info-grid jp-font">
+            <div class="ig-row"><span class="ig-label">氏名</span><span class="ig-val">{{ result.personal_en.name }}</span></div>
+            {% if result.personal_jp.name_furigana %}<div class="ig-row"><span class="ig-label">フリガナ</span><span class="ig-val">{{ result.personal_jp.name_furigana }}</span></div>{% endif %}
+            {% if result.personal_en.dob %}<div class="ig-row"><span class="ig-label">生年月日</span><span class="ig-val">{{ result.personal_en.dob }}</span></div>{% endif %}
+            {% if result.personal_en.gender %}<div class="ig-row"><span class="ig-label">性別</span><span class="ig-val">{% if result.personal_en.gender == 'Male' %}男性{% elif result.personal_en.gender == 'Female' %}女性{% else %}—{% endif %}</span></div>{% endif %}
+            <div class="ig-row"><span class="ig-label">電話番号</span><span class="ig-val">{{ result.personal_en.phone }}</span></div>
+            <div class="ig-row"><span class="ig-label">メールアドレス</span><span class="ig-val">{{ result.personal_en.email }}</span></div>
+            {% if result.personal_jp.address_jp %}<div class="ig-row"><span class="ig-label">住所</span><span class="ig-val">{{ result.personal_jp.address_jp }}</span></div>{% endif %}
+            {% if result.personal_jp.station_jp %}<div class="ig-row"><span class="ig-label">最寄り駅</span><span class="ig-val">{{ result.personal_jp.station_jp }}</span></div>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDUCATION -->
+    {% if result.education_en %}
+    <div class="preview-section fade-in">
+      <div class="section-hdr"><span class="sec-num">02</span>Education <span class="sec-jp">学歴</span></div>
+      {% for i in range(result.education_en|length) %}
+      {% set en = result.education_en[i] %}
+      {% set jp = result.education_jp[i] if i < result.education_jp|length else {} %}
+      <div class="bi-row entry-row">
+        <div class="bi-en">
+          <div class="entry-dates">{{ en.from_year }} — {{ en.to_year }}</div>
+          <div class="entry-title">{{ en.institution }}</div>
+          <div class="entry-sub">{{ en.degree }}</div>
+          {% if en.notes %}<div class="entry-note">{{ en.notes }}</div>{% endif %}
+        </div>
+        <div class="bi-jp jp-font">
+          <div class="entry-dates">{{ en.from_year }}年 — {{ en.to_year }}年</div>
+          <div class="entry-title">{{ jp.institution_jp or en.institution }}</div>
+          <div class="entry-sub">{{ jp.degree_jp or en.degree }}</div>
+          {% if jp.notes_jp %}<div class="entry-note">{{ jp.notes_jp }}</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- WORK EXPERIENCE -->
+    {% if result.work_en %}
+    <div class="preview-section fade-in">
+      <div class="section-hdr"><span class="sec-num">03</span>Work Experience <span class="sec-jp">職歴</span></div>
+      {% for i in range(result.work_en|length) %}
+      {% set en = result.work_en[i] %}
+      {% set jp = result.work_jp[i] if i < result.work_jp|length else {} %}
+      <div class="bi-row entry-row">
+        <div class="bi-en">
+          <div class="entry-dates">{{ en.from_date }} — {{ en.to_date }}</div>
+          <div class="entry-title">{{ en.company }}</div>
+          <div class="entry-sub">{{ en.role }}</div>
+          <p class="entry-body">{{ en.duties }}</p>
+        </div>
+        <div class="bi-jp jp-font">
+          <div class="entry-dates">{{ en.from_date }} — {{ en.to_date }}</div>
+          <div class="entry-title">{{ jp.company_jp or en.company }}</div>
+          <div class="entry-sub">{{ jp.role_jp or en.role }}</div>
+          <p class="entry-body">{{ jp.duties_jp or '' }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- SKILLS -->
+    <div class="preview-section fade-in">
+      <div class="section-hdr"><span class="sec-num">04</span>Skills &amp; Qualifications <span class="sec-jp">スキル・資格</span></div>
+      <div class="bi-row">
+        <div class="bi-en">
+          {% if result.skills_en.technical %}
+          <div class="skill-block"><div class="sk-label">Technical Skills</div><p>{{ result.skills_en.technical }}</p></div>
+          {% endif %}
+          {% if result.skills_en.languages %}
+          <div class="skill-block"><div class="sk-label">Languages</div><p>{{ result.skills_en.languages }}</p></div>
+          {% endif %}
+          {% if result.skills_en.certifications %}
+          <div class="skill-block"><div class="sk-label">Certifications</div><p>{{ result.skills_en.certifications }}</p></div>
+          {% endif %}
+          {% if result.skills_en.computer %}
+          <div class="skill-block"><div class="sk-label">Computer Skills</div><p>{{ result.skills_en.computer }}</p></div>
+          {% endif %}
+        </div>
+        <div class="bi-jp jp-font">
+          {% if result.skills_jp.technical_jp %}
+          <div class="skill-block"><div class="sk-label">技術スキル</div><p>{{ result.skills_jp.technical_jp }}</p></div>
+          {% endif %}
+          {% if result.skills_jp.languages_jp %}
+          <div class="skill-block"><div class="sk-label">語学力</div><p>{{ result.skills_jp.languages_jp }}</p></div>
+          {% endif %}
+          {% if result.skills_jp.certifications_jp %}
+          <div class="skill-block"><div class="sk-label">資格・免許</div><p>{{ result.skills_jp.certifications_jp }}</p></div>
+          {% endif %}
+          {% if result.skills_jp.computer_jp %}
+          <div class="skill-block"><div class="sk-label">PCスキル</div><p>{{ result.skills_jp.computer_jp }}</p></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- SELF PR -->
+    <div class="preview-section fade-in">
+      <div class="section-hdr"><span class="sec-num">05</span>Self-PR <span class="sec-jp">自己PR</span></div>
+      <div class="bi-row">
+        <div class="bi-en"><p class="prose-block">{{ result.selfpr_en }}</p></div>
+        <div class="bi-jp jp-font"><p class="prose-block">{{ result.selfpr_jp }}</p></div>
+      </div>
+    </div>
+
+    <!-- MOTIVATION -->
+    <div class="preview-section fade-in">
+      <div class="section-hdr"><span class="sec-num">06</span>
+        Motivation
+        {% if result.target_company %} — {{ result.target_company }}{% endif %}
+        <span class="sec-jp">志望動機</span>
+      </div>
+      <div class="bi-row">
+        <div class="bi-en"><p class="prose-block">{{ result.motivation_en }}</p></div>
+        <div class="bi-jp jp-font"><p class="prose-block">{{ result.motivation_jp }}</p></div>
+      </div>
+    </div>
+
+  </div><!-- /preview-sections -->
+
+  <!-- ── DOWNLOAD CTA ── -->
+  <div class="download-cta">
+    <div class="cta-inner">
+      <div>
+        <h2>Ready to Download?</h2>
+        <p>Your PDF will be formatted in the standard Japanese 履歴書 layout, print-ready and professionally structured.</p>
+      </div>
+      <div class="cta-btns">
+        <a href="{{ url_for('build_step', step=1) }}" class="btn-ghost-sm">Edit Answers</a>
+        <a href="{{ url_for('download_pdf') }}" class="btn-download btn-download-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </a>
+        <a href="{{ url_for('restart') }}" class="btn-ghost-sm">Start Over</a>
+      </div>
+    </div>
+  </div>
+
+  <footer style="background:var(--ink);color:var(--cream);text-align:center;padding:2rem;">
+    <p style="font-family:'DM Mono',monospace;font-size:.7rem;color:rgba(250,248,243,.4);">Japanese Resume Builder · AI-Powered · Bilingual · Professional</p>
+  </footer>
+
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

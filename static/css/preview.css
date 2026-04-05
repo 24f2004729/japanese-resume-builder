@@ -1,0 +1,153 @@
+/* ══════════════════════════════════════════
+   preview.css  —  Bilingual Preview Styles
+   ══════════════════════════════════════════ */
+
+/* ── HEADER ── */
+.preview-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 2rem; background: white;
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 16px rgba(80,50,30,.06);
+  flex-wrap: wrap; gap: 1rem;
+}
+
+.header-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+
+/* ── HERO ── */
+.preview-hero {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, #fde8e4 0%, transparent 65%),
+    var(--cream);
+  padding: 4rem 2rem 3rem; text-align: center;
+  position: relative; overflow: hidden;
+}
+.preview-hero::after {
+  content: '完成'; position: absolute; right: -2rem; bottom: -3rem;
+  font-size: 16rem; opacity: .04; pointer-events: none; font-family: serif; font-weight: 900;
+}
+.preview-hero-inner { position: relative; z-index: 2; }
+.preview-hero h1 {
+  font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700; letter-spacing: -.025em;
+}
+.preview-hero h1 em { color: var(--crimson); font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic; }
+.preview-hero p { font-size: 1rem; color: var(--warm-grey); font-weight: 300; margin-top: .5rem; }
+
+/* ── COLUMN LABELS ── */
+.col-labels {
+  display: grid; grid-template-columns: 1fr 1fr;
+  max-width: 1100px; margin: 0 auto; padding: 1rem 2rem 0;
+  gap: 1.5rem;
+}
+@media (max-width: 700px) { .col-labels { grid-template-columns: 1fr; } }
+
+.col-label {
+  font-family: 'DM Mono', monospace; font-size: .72rem;
+  letter-spacing: .14em; text-transform: uppercase; padding: .5rem 1rem;
+  border-radius: 8px; text-align: center;
+}
+.col-label.en { background: var(--sky);   color: var(--sky-dark); }
+.col-label.jp { background: var(--blush); color: var(--crimson); }
+
+/* ── SECTIONS WRAPPER ── */
+.preview-sections {
+  max-width: 1100px; margin: 1.5rem auto 0; padding: 0 2rem 4rem;
+  display: flex; flex-direction: column; gap: 1.5rem;
+}
+
+/* ── SECTION BLOCK ── */
+.preview-section {
+  background: white; border: 1.5px solid var(--line);
+  border-radius: 20px; overflow: hidden;
+  box-shadow: var(--shadow-s);
+  transition: box-shadow .3s;
+}
+.preview-section:hover { box-shadow: var(--shadow-m); }
+
+.section-hdr {
+  display: flex; align-items: center; gap: .8rem;
+  padding: 1rem 1.5rem; background: var(--parchment);
+  border-bottom: 1px solid var(--line);
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+}
+.sec-num {
+  font-family: 'DM Mono', monospace; font-size: .72rem; font-weight: 500;
+  color: var(--warm-grey);
+}
+.sec-jp {
+  font-family: 'Noto Sans JP', sans-serif; font-size: .8rem;
+  font-weight: 400; color: var(--crimson); background: var(--blush);
+  padding: .1rem .55rem; border-radius: 6px; margin-left: auto;
+}
+
+/* ── BILINGUAL ROW ── */
+.bi-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+@media (max-width: 700px) { .bi-row { grid-template-columns: 1fr; } }
+
+.bi-en, .bi-jp {
+  padding: 1.5rem;
+}
+.bi-en { border-right: 1px solid var(--line); background: #fdfcfa; }
+.bi-jp { background: white; }
+
+@media (max-width: 700px) {
+  .bi-en { border-right: none; border-bottom: 1px solid var(--line); }
+}
+
+/* ── INFO GRID ── */
+.info-grid { display: flex; flex-direction: column; gap: .6rem; }
+.ig-row { display: flex; gap: .8rem; font-size: .9rem; align-items: flex-start; }
+.ig-label {
+  font-family: 'DM Mono', monospace; font-size: .72rem;
+  color: var(--warm-grey); white-space: nowrap;
+  min-width: 90px; padding-top: .1rem;
+}
+.ig-val { font-weight: 400; color: var(--ink); flex: 1; }
+
+/* ── ENTRY ROWS ── */
+.entry-row + .entry-row { border-top: 1px solid var(--line); }
+
+.entry-dates {
+  font-family: 'DM Mono', monospace; font-size: .7rem;
+  color: var(--warm-grey); margin-bottom: .3rem; letter-spacing: .04em;
+}
+.entry-title  { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: .2rem; }
+.entry-sub    { font-size: .88rem; color: var(--warm-grey); margin-bottom: .4rem; }
+.entry-body   { font-size: .9rem; font-weight: 300; color: var(--charcoal); line-height: 1.65; }
+.entry-note   { font-size: .82rem; font-style: italic; color: var(--warm-grey); }
+
+/* ── SKILL BLOCKS ── */
+.skill-block { margin-bottom: 1rem; }
+.sk-label {
+  font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--warm-grey); margin-bottom: .25rem;
+}
+.skill-block p { font-size: .92rem; font-weight: 300; line-height: 1.65; }
+
+/* ── PROSE ── */
+.prose-block {
+  font-size: .96rem; font-weight: 300; line-height: 1.85;
+  color: var(--charcoal);
+}
+
+/* ── DOWNLOAD CTA ── */
+.download-cta {
+  background:
+    radial-gradient(ellipse 70% 80% at 0% 50%, #fde8e4 0%, transparent 60%),
+    radial-gradient(ellipse 60% 70% at 100% 50%, #d4ede6 0%, transparent 60%),
+    var(--parchment);
+  padding: 4rem 2rem;
+  border-top: 1px solid var(--line);
+}
+.cta-inner {
+  max-width: 900px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2rem; flex-wrap: wrap;
+}
+.cta-inner h2 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: .4rem; }
+.cta-inner p  { font-size: .95rem; color: var(--warm-grey); font-weight: 300; max-width: 420px; }
+.cta-btns { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }

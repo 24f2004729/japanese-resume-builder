@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<title>履歴書</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic Pro', 'MS Gothic', sans-serif;
+    font-size: 10pt;
+    color: #1a1410;
+    background: white;
+    padding: 14mm;
+    line-height: 1.5;
+  }
+
+  /* ── PAGE TITLE ── */
+  .doc-title {
+    text-align: center;
+    font-size: 18pt;
+    font-weight: 700;
+    letter-spacing: .2em;
+    margin-bottom: 4mm;
+    padding-bottom: 2mm;
+    border-bottom: 2px solid #1a1410;
+  }
+
+  .doc-meta {
+    text-align: right;
+    font-size: 8pt;
+    color: #666;
+    margin-bottom: 4mm;
+  }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 50mm;
+    gap: 4mm;
+    margin-bottom: 4mm;
+  }
+
+  /* ── INFO TABLE ── */
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+  }
+
+  .info-table td {
+    border: 1px solid #c0b8b0;
+    padding: 2mm 2.5mm;
+    vertical-align: top;
+  }
+
+  .info-table .label {
+    background: #f5f0e8;
+    font-weight: 500;
+    white-space: nowrap;
+    width: 22mm;
+    color: #444;
+    font-size: 8.5pt;
+  }
+
+  /* ── PHOTO BOX ── */
+  .photo-box {
+    border: 1px solid #c0b8b0;
+    width: 50mm;
+    height: 60mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9f6f0;
+    flex-direction: column;
+    gap: 2mm;
+  }
+
+  .photo-box .ph-text {
+    font-size: 8pt;
+    color: #888;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .photo-box .ph-icon { font-size: 1.8rem; }
+
+  /* ── SECTION BLOCKS ── */
+  .section-block { margin-bottom: 4mm; }
+
+  .section-title {
+    background: #1a1410;
+    color: white;
+    font-size: 9pt;
+    font-weight: 700;
+    padding: 1.5mm 3mm;
+    letter-spacing: .1em;
+    margin-bottom: 0;
+  }
+
+  .section-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+  }
+
+  .section-table td, .section-table th {
+    border: 1px solid #c0b8b0;
+    padding: 2mm 2.5mm;
+    vertical-align: top;
+  }
+
+  .section-table th {
+    background: #f5f0e8;
+    font-weight: 500;
+    font-size: 8.5pt;
+    color: #444;
+    text-align: left;
+  }
+
+  .year-col  { width: 24mm; white-space: nowrap; font-size: 8.5pt; color: #555; }
+  .name-col  { font-weight: 500; }
+  .desc-col  { color: #333; font-size: 9pt; }
+
+  /* ── PROSE SECTIONS ── */
+  .prose-section {
+    border: 1px solid #c0b8b0;
+    border-top: none;
+  }
+
+  .prose-section p {
+    padding: 2.5mm 3mm;
+    font-size: 9.5pt;
+    line-height: 1.8;
+    color: #1a1410;
+  }
+
+  /* ── SKILLS GRID ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid #c0b8b0;
+    border-top: none;
+  }
+
+  .skill-cell {
+    padding: 2mm 3mm;
+    border-right: 1px solid #c0b8b0;
+    border-bottom: 1px solid #c0b8b0;
+  }
+
+  .skill-cell:nth-child(even) { border-right: none; }
+  .skill-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+  .skill-cell .sk-head {
+    font-size: 8pt; font-weight: 600; color: #888;
+    letter-spacing: .08em; margin-bottom: 1mm;
+  }
+
+  .skill-cell .sk-body { font-size: 9pt; color: #1a1410; }
+
+  /* ── FOOTER ── */
+  .doc-footer {
+    margin-top: 4mm;
+    font-size: 8pt;
+    color: #888;
+    text-align: right;
+    border-top: 1px solid #e0d8ce;
+    padding-top: 2mm;
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-title">履　歴　書</div>
+<div class="doc-meta">{{ generated_date }}現在</div>
+
+<!-- ── PERSONAL + PHOTO ── -->
+<div class="main-grid">
+  <table class="info-table">
+    <tr>
+      <td class="label">ふりがな</td>
+      <td>{{ result.personal_jp.name_furigana or '—' }}</td>
+    </tr>
+    <tr>
+      <td class="label">氏名</td>
+      <td style="font-size:12pt;font-weight:700;">{{ result.personal_en.name }}</td>
+    </tr>
+    <tr>
+      <td class="label">生年月日</td>
+      <td>{{ result.personal_en.dob or '—' }}</td>
+    </tr>
+    <tr>
+      <td class="label">性別</td>
+      <td>
+        {% if result.personal_en.gender == 'Male' %}男性
+        {% elif result.personal_en.gender == 'Female' %}女性
+        {% else %}—
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td class="label">住所</td>
+      <td>{{ result.personal_jp.address_jp or result.personal_en.address }}</td>
+    </tr>
+    {% if result.personal_jp.station_jp %}
+    <tr>
+      <td class="label">最寄り駅</td>
+      <td>{{ result.personal_jp.station_jp }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td class="label">電話番号</td>
+      <td>{{ result.personal_en.phone }}</td>
+    </tr>
+    <tr>
+      <td class="label">メール</td>
+      <td>{{ result.personal_en.email }}</td>
+    </tr>
+    {% if result.personal_en.linkedin %}
+    <tr>
+      <td class="label">LinkedIn</td>
+      <td>{{ result.personal_en.linkedin }}</td>
+    </tr>
+    {% endif %}
+  </table>
+
+  <div class="photo-box">
+    <div class="ph-icon">📷</div>
+    <div class="ph-text">証明写真<br/>貼付欄<br/>(3cm × 4cm)</div>
+  </div>
+</div>
+
+<!-- ── EDUCATION ── -->
+{% if result.education_jp %}
+<div class="section-block">
+  <div class="section-title">学　歴</div>
+  <table class="section-table">
+    <tr>
+      <th class="year-col">年 / 月</th>
+      <th>学校名 · 学部 · 学科</th>
+    </tr>
+    {% for edu in result.education_jp %}
+    <tr>
+      <td class="year-col">{{ edu.from_year }}年 入学</td>
+      <td class="name-col">{{ edu.institution_jp or edu.institution }}</td>
+    </tr>
+    <tr>
+      <td class="year-col">{{ edu.to_year }}年 卒業</td>
+      <td class="desc-col">
+        {{ edu.degree_jp or edu.degree }}
+        {% if edu.notes_jp %} ／ {{ edu.notes_jp }}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    <tr><td colspan="2" style="text-align:right;font-size:8.5pt;color:#888;padding:1.5mm 2.5mm;">以上</td></tr>
+  </table>
+</div>
+{% endif %}
+
+<!-- ── WORK EXPERIENCE ── -->
+{% if result.work_jp %}
+<div class="section-block">
+  <div class="section-title">職　歴</div>
+  <table class="section-table">
+    <tr>
+      <th class="year-col">期間</th>
+      <th style="width:32mm;">会社名 · 職種</th>
+      <th>業務内容</th>
+    </tr>
+    {% for job in result.work_jp %}
+    <tr>
+      <td class="year-col">{{ job.from_date }}<br/>〜 {{ job.to_date }}</td>
+      <td class="name-col">
+        {{ job.company_jp or job.company }}<br/>
+        <span style="font-size:8.5pt;color:#555;font-weight:400;">{{ job.role_jp or job.role }}</span>
+      </td>
+      <td class="desc-col">{{ job.duties_jp or '—' }}</td>
+    </tr>
+    {% endfor %}
+    <tr><td colspan="3" style="text-align:right;font-size:8.5pt;color:#888;padding:1.5mm 2.5mm;">以上</td></tr>
+  </table>
+</div>
+{% endif %}
+
+<!-- ── SKILLS ── -->
+<div class="section-block">
+  <div class="section-title">スキル・資格</div>
+  <div class="skills-grid">
+    {% if result.skills_jp.technical_jp %}
+    <div class="skill-cell"><div class="sk-head">技術スキル</div><div class="sk-body">{{ result.skills_jp.technical_jp }}</div></div>
+    {% endif %}
+    {% if result.skills_jp.languages_jp %}
+    <div class="skill-cell"><div class="sk-head">語学力</div><div class="sk-body">{{ result.skills_jp.languages_jp }}</div></div>
+    {% endif %}
+    {% if result.skills_jp.certifications_jp %}
+    <div class="skill-cell"><div class="sk-head">資格・免許</div><div class="sk-body">{{ result.skills_jp.certifications_jp }}</div></div>
+    {% endif %}
+    {% if result.skills_jp.computer_jp %}
+    <div class="skill-cell"><div class="sk-head">PCスキル</div><div class="sk-body">{{ result.skills_jp.computer_jp }}</div></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── SELF PR ── -->
+{% if result.selfpr_jp %}
+<div class="section-block">
+  <div class="section-title">自己 PR</div>
+  <div class="prose-section"><p>{{ result.selfpr_jp }}</p></div>
+</div>
+{% endif %}
+
+<!-- ── MOTIVATION ── -->
+{% if result.motivation_jp %}
+<div class="section-block">
+  <div class="section-title">志望動機{% if result.target_company %} ― {{ result.target_company }}{% endif %}</div>
+  <div class="prose-section"><p>{{ result.motivation_jp }}</p></div>
+</div>
+{% endif %}
+
+<div class="doc-footer">
+  本履歴書は Japanese Resume Builder (AI-Powered) にて作成 — {{ generated_date }}
+</div>
+
+</body>
+</html>

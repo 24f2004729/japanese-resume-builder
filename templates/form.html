@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Build Your Resume — Step {{ step }} of {{ total }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}"/>
+</head>
+<body>
+<canvas id="petal-canvas"></canvas>
+<div class="page">
+
+  <!-- ── TOP NAV ── -->
+  <nav class="form-nav">
+    <a href="{{ url_for('index') }}" class="nav-logo">履歴書 <span>Builder</span></a>
+    <div class="nav-steps">
+      {% for s in range(1, total+1) %}
+      <div class="nav-step {% if s == step %}active{% elif s < step %}done{% endif %}">
+        <span class="ns-num">{% if s < step %}✓{% else %}{{ s }}{% endif %}</span>
+        <span class="ns-label">
+          {% if s == 1 %}Personal
+          {% elif s == 2 %}Education
+          {% elif s == 3 %}Work
+          {% elif s == 4 %}Skills
+          {% elif s == 5 %}PR &amp; Goal
+          {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <!-- ── PROGRESS BAR ── -->
+  <div class="progress-track">
+    <div class="progress-fill" style="width: {{ (step / total * 100)|int }}%"></div>
+  </div>
+
+  <!-- ── FORM CONTAINER ── -->
+  <main class="form-main">
+    <div class="form-card">
+
+      <!-- Step header -->
+      <div class="step-header">
+        <div class="step-badge">Step {{ step }} / {{ total }}</div>
+        <h1 class="step-title">
+          {% if step == 1 %}Personal <em>Information</em>
+          {% elif step == 2 %}Education <em>History</em>
+          {% elif step == 3 %}Work <em>Experience</em>
+          {% elif step == 4 %}Skills &amp; <em>Qualifications</em>
+          {% elif step == 5 %}Self-PR &amp; <em>Motivation</em>
+          {% endif %}
+        </h1>
+        <p class="step-desc">
+          {% if step == 1 %}Basic details that appear at the top of your 履歴書. Write in English — we handle the rest.
+          {% elif step == 2 %}Add your schools, degrees, and graduation years. Start from the oldest entry.
+          {% elif step == 3 %}Describe your roles in plain English. The AI will convert them into professional Japanese.
+          {% elif step == 4 %}List your technical skills, languages, and certifications — keywords are fine.
+          {% elif step == 5 %}Tell us about your strengths and why you want this job. Write naturally in English.
+          {% endif %}
+        </p>
+      </div>
+
+      <!-- ═══════════ STEP 1 — PERSONAL INFO ═══════════ -->
+      {% if step == 1 %}
+      <form method="POST" action="{{ url_for('build_step', step=1) }}">
+        <div class="field-group">
+          <div class="field">
+            <label>Full Name <span class="req">*</span></label>
+            <p class="field-tip">Write your name as it appears on your passport (Given name Family name).</p>
+            <input type="text" name="name" placeholder="e.g. Rahul Sharma" value="{{ form_data.get('name','') }}" required/>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Date of Birth <span class="req">*</span></label>
+              <input type="date" name="dob" value="{{ form_data.get('dob','') }}" required/>
+            </div>
+            <div class="field">
+              <label>Gender</label>
+              <p class="field-tip">Optional — commonly included in Japanese resumes.</p>
+              <select name="gender">
+                <option value="" {% if not form_data.get('gender') %}selected{% endif %}>Prefer not to say</option>
+                <option value="Male"   {% if form_data.get('gender')=='Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if form_data.get('gender')=='Female' %}selected{% endif %}>Female</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Phone Number <span class="req">*</span></label>
+              <input type="tel" name="phone" placeholder="+81-90-1234-5678" value="{{ form_data.get('phone','') }}" required/>
+            </div>
+            <div class="field">
+              <label>Email Address <span class="req">*</span></label>
+              <input type="email" name="email" placeholder="you@example.com" value="{{ form_data.get('email','') }}" required/>
+            </div>
+          </div>
+          <div class="field">
+            <label>Current Address <span class="req">*</span></label>
+            <p class="field-tip">Include city, prefecture/state, country.</p>
+            <input type="text" name="address" placeholder="e.g. 3-1 Shibuya, Tokyo 150-0001, Japan" value="{{ form_data.get('address','') }}" required/>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Nearest Train Station</label>
+              <p class="field-tip">Very common on Japanese resumes.</p>
+              <input type="text" name="nearest_station" placeholder="e.g. Shibuya Station (Yamanote Line)" value="{{ form_data.get('nearest_station','') }}"/>
+            </div>
+            <div class="field">
+              <label>LinkedIn / Portfolio URL</label>
+              <input type="url" name="linkedin" placeholder="https://linkedin.com/in/yourname" value="{{ form_data.get('linkedin','') }}"/>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a href="{{ url_for('index') }}" class="btn-ghost">← Back</a>
+          <button type="submit" class="btn-primary">Continue → <span>Education</span></button>
+        </div>
+      </form>
+
+      <!-- ═══════════ STEP 2 — EDUCATION ═══════════ -->
+      {% elif step == 2 %}
+      <form method="POST" action="{{ url_for('build_step', step=2) }}">
+        {% for i in range(3) %}
+        <div class="repeat-block {% if i > 0 %}optional-block{% endif %}">
+          <div class="block-label">
+            {{ ['Primary', 'Secondary', 'Additional'][i] }} Education
+            {% if i > 0 %}<span class="opt-tag">Optional</span>{% endif %}
+          </div>
+          <div class="field-group">
+            <div class="field">
+              <label>School / University Name</label>
+              <input type="text" name="edu_institution_{{ i }}"
+                     placeholder="{% if i==0 %}e.g. University of Mumbai{% else %}e.g. St. Xavier's College{% endif %}"
+                     value="{{ form_data.get('edu_institution_'~i,'') }}"/>
+            </div>
+            <div class="field">
+              <label>Degree / Course</label>
+              <input type="text" name="edu_degree_{{ i }}"
+                     placeholder="e.g. Bachelor of Engineering in Computer Science"
+                     value="{{ form_data.get('edu_degree_'~i,'') }}"/>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>From Year</label>
+                <input type="text" name="edu_from_{{ i }}" placeholder="2019" maxlength="4" value="{{ form_data.get('edu_from_'~i,'') }}"/>
+              </div>
+              <div class="field">
+                <label>To Year (or Expected)</label>
+                <input type="text" name="edu_to_{{ i }}" placeholder="2023" maxlength="4" value="{{ form_data.get('edu_to_'~i,'') }}"/>
+              </div>
+            </div>
+            <div class="field">
+              <label>Notes / Achievements</label>
+              <p class="field-tip">Optional: thesis topic, honours, GPA, relevant activities.</p>
+              <input type="text" name="edu_notes_{{ i }}"
+                     placeholder="e.g. First class distinction, focused on AI and machine learning"
+                     value="{{ form_data.get('edu_notes_'~i,'') }}"/>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+          <a href="{{ url_for('build_step', step=1) }}" class="btn-ghost">← Personal Info</a>
+          <button type="submit" class="btn-primary">Continue → <span>Work</span></button>
+        </div>
+      </form>
+
+      <!-- ═══════════ STEP 3 — WORK EXPERIENCE ═══════════ -->
+      {% elif step == 3 %}
+      <form method="POST" action="{{ url_for('build_step', step=3) }}">
+        <div class="info-banner">💡 If you have no work experience, leave all fields empty and click Continue.</div>
+        {% for i in range(3) %}
+        <div class="repeat-block {% if i > 0 %}optional-block{% endif %}">
+          <div class="block-label">
+            {% if i == 0 %}Most Recent Job{% elif i == 1 %}Previous Job{% else %}Earlier Job{% endif %}
+            {% if i > 0 %}<span class="opt-tag">Optional</span>{% endif %}
+          </div>
+          <div class="field-group">
+            <div class="field-row">
+              <div class="field">
+                <label>Company / Organisation Name</label>
+                <input type="text" name="work_company_{{ i }}" placeholder="e.g. Tata Consultancy Services"
+                       value="{{ form_data.get('work_company_'~i,'') }}"/>
+              </div>
+              <div class="field">
+                <label>Your Role / Job Title</label>
+                <input type="text" name="work_role_{{ i }}" placeholder="e.g. Software Engineer"
+                       value="{{ form_data.get('work_role_'~i,'') }}"/>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>From (Month / Year)</label>
+                <input type="text" name="work_from_{{ i }}" placeholder="April 2022"
+                       value="{{ form_data.get('work_from_'~i,'') }}"/>
+              </div>
+              <div class="field">
+                <label>To (Month / Year or "Present")</label>
+                <input type="text" name="work_to_{{ i }}" placeholder="March 2024 or Present"
+                       value="{{ form_data.get('work_to_'~i,'') }}"/>
+              </div>
+            </div>
+            <div class="field">
+              <label>Key Duties &amp; Achievements</label>
+              <p class="field-tip">Describe in plain English — include technologies, team size, impact if possible.</p>
+              <textarea name="work_duties_{{ i }}" rows="4"
+                placeholder="e.g. Developed REST APIs using Python and Django. Led a team of 3 developers. Reduced page load time by 40% through caching optimisations.">{{ form_data.get('work_duties_'~i,'') }}</textarea>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+          <a href="{{ url_for('build_step', step=2) }}" class="btn-ghost">← Education</a>
+          <button type="submit" class="btn-primary">Continue → <span>Skills</span></button>
+        </div>
+      </form>
+
+      <!-- ═══════════ STEP 4 — SKILLS ═══════════ -->
+      {% elif step == 4 %}
+      <form method="POST" action="{{ url_for('build_step', step=4) }}">
+        <div class="field-group">
+          <div class="field">
+            <label>Technical Skills <span class="req">*</span></label>
+            <p class="field-tip">List your main technical skills separated by commas.</p>
+            <textarea name="technical_skills" rows="3"
+              placeholder="e.g. Python, Flask, React, MySQL, REST APIs, Git, Docker, Machine Learning">{{ form_data.get('technical_skills','') }}</textarea>
+          </div>
+          <div class="field">
+            <label>Languages Known <span class="req">*</span></label>
+            <p class="field-tip">Include proficiency level. Japanese knowledge, if any, is especially important.</p>
+            <input type="text" name="languages"
+                   placeholder="e.g. English (native), Japanese (JLPT N4), Hindi (native)"
+                   value="{{ form_data.get('languages','') }}" required/>
+          </div>
+          <div class="field">
+            <label>Certifications &amp; Licences</label>
+            <p class="field-tip">Include Japanese Language Proficiency Test (JLPT), driving licence, professional certifications, etc.</p>
+            <textarea name="certifications" rows="3"
+              placeholder="e.g. JLPT N3 (2023), AWS Certified Developer (2022), Driver's Licence (India)">{{ form_data.get('certifications','') }}</textarea>
+          </div>
+          <div class="field">
+            <label>Computer Skills</label>
+            <p class="field-tip">Software, tools, typing speed, etc.</p>
+            <input type="text" name="computer_skills"
+                   placeholder="e.g. Microsoft Office, Figma, Photoshop, touch typing 60 WPM"
+                   value="{{ form_data.get('computer_skills','') }}"/>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a href="{{ url_for('build_step', step=3) }}" class="btn-ghost">← Work</a>
+          <button type="submit" class="btn-primary">Continue → <span>PR &amp; Goal</span></button>
+        </div>
+      </form>
+
+      <!-- ═══════════ STEP 5 — SELF PR & MOTIVATION ═══════════ -->
+      {% elif step == 5 %}
+      <form method="POST" action="{{ url_for('build_step', step=5) }}">
+        <div class="field-group">
+          <div class="field">
+            <label>Target Company / Organisation</label>
+            <p class="field-tip">The company you're applying to. Used to personalise your 志望動機.</p>
+            <input type="text" name="target_company"
+                   placeholder="e.g. Sony Corporation"
+                   value="{{ form_data.get('target_company','') }}"/>
+          </div>
+          <div class="field">
+            <label>Why do you want to work there? <span class="req">*</span> <span class="jp-label">志望動機</span></label>
+            <p class="field-tip">Write in English — what attracts you to this company? What can you contribute? Be specific and sincere.</p>
+            <textarea name="motivation" rows="5" required
+              placeholder="e.g. I have admired Sony's commitment to innovation since I was a child. My background in embedded systems engineering aligns closely with the R&D challenges your hardware division faces. I am especially excited about contributing to the next generation of audio technology.">{{ form_data.get('motivation','') }}</textarea>
+          </div>
+          <div class="field">
+            <label>Your Strengths / Self-PR <span class="req">*</span> <span class="jp-label">自己PR</span></label>
+            <p class="field-tip">What makes you a great candidate? Mention work ethic, personality, achievements, and skills. The AI will craft this into a humble, compelling Japanese paragraph.</p>
+            <textarea name="self_pr" rows="5" required
+              placeholder="e.g. I am a quick learner with strong problem-solving skills. In my previous role I independently identified and fixed a bug that had caused data loss for 6 months. I communicate clearly, work well in teams, and always follow through on commitments. I am particularly proud of my ability to learn Japanese independently to JLPT N3 level alongside a full-time engineering role.">{{ form_data.get('self_pr','') }}</textarea>
+          </div>
+        </div>
+        <div class="info-banner" style="border-left-color: var(--mint-dark); background: var(--mint);">
+          🚀 Almost done! Click below to let our AI process your information. This may take 20–30 seconds.
+        </div>
+        <div class="form-actions">
+          <a href="{{ url_for('build_step', step=4) }}" class="btn-ghost">← Skills</a>
+          <button type="submit" class="btn-primary btn-generate">✨ Generate My Resume</button>
+        </div>
+      </form>
+      {% endif %}
+
+    </div><!-- /form-card -->
+  </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/form.js') }}"></script>
+</body>
+</html>

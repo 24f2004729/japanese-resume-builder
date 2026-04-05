@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Generating Your Resume…</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}"/>
+<style>
+  body { overflow: hidden; }
+  .proc-wrap {
+    min-height: 100vh; display: grid; place-items: center;
+    text-align: center; padding: 3rem 2rem;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 20%, #fde8e4 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, #d4ede6 0%, transparent 60%),
+      var(--cream);
+    position: relative; z-index: 1;
+  }
+  .kanji-spin {
+    font-size: 5rem; line-height: 1;
+    animation: kanji-rotate 3s linear infinite;
+    display: block; margin-bottom: 2rem;
+    font-family: serif;
+  }
+  @keyframes kanji-rotate {
+    0%   { transform: rotate(0deg) scale(1); opacity: 1; }
+    25%  { transform: rotate(90deg) scale(1.1); }
+    50%  { transform: rotate(180deg) scale(1); opacity: .7; }
+    75%  { transform: rotate(270deg) scale(1.1); }
+    100% { transform: rotate(360deg) scale(1); opacity: 1; }
+  }
+  .proc-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700; letter-spacing: -.02em; margin-bottom: .75rem;
+  }
+  .proc-sub {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.2rem;
+    font-weight: 300; font-style: italic; color: var(--warm-grey);
+    margin-bottom: 2.5rem;
+  }
+  .stage-list { display: flex; flex-direction: column; gap: .6rem; max-width: 360px; margin: 0 auto; }
+  .stage {
+    display: flex; align-items: center; gap: .8rem;
+    background: white; border: 1.5px solid var(--line);
+    border-radius: 12px; padding: .75rem 1.1rem;
+    font-family: 'DM Mono', monospace; font-size: .78rem;
+    color: var(--warm-grey); text-align: left;
+    transition: all .4s ease; opacity: .4;
+  }
+  .stage.active  { opacity: 1; border-color: var(--sakura); color: var(--ink); }
+  .stage.done    { opacity: 1; border-color: var(--mint-dark); color: var(--mint-dark); background: var(--mint); }
+  .stage-icon    { font-size: 1rem; flex-shrink: 0; }
+  .stage.active .stage-icon { animation: bounce .6s ease infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  .error-box {
+    background: #fef2f2; border: 1.5px solid #f8a0a0;
+    border-radius: 14px; padding: 1.5rem 2rem; max-width: 480px;
+    margin: 2rem auto 0; display: none;
+  }
+  .error-box h3 { font-family: 'Syne',sans-serif; color: var(--crimson); margin-bottom: .5rem; }
+  .error-box p  { font-size: .9rem; color: var(--charcoal); }
+  .error-box a  { color: var(--crimson); font-weight: 600; }
+</style>
+</head>
+<body>
+<canvas id="petal-canvas"></canvas>
+<div class="page">
+  <div class="proc-wrap">
+    <span class="kanji-spin">🌸</span>
+    <h1 class="proc-title">Crafting Your 履歴書</h1>
+    <p class="proc-sub">Our AI is translating, refining, and formatting<br/>your resume in formal Japanese…</p>
+
+    <div class="stage-list" id="stageList">
+      <div class="stage active" id="s0"><span class="stage-icon">✏️</span>Refining your English inputs…</div>
+      <div class="stage"        id="s1"><span class="stage-icon">🌐</span>Translating to Japanese…</div>
+      <div class="stage"        id="s2"><span class="stage-icon">🎩</span>Applying formal 敬語 tone…</div>
+      <div class="stage"        id="s3"><span class="stage-icon">📋</span>Structuring resume sections…</div>
+      <div class="stage"        id="s4"><span class="stage-icon">✅</span>Finalising bilingual output…</div>
+    </div>
+
+    <div class="error-box" id="errorBox">
+      <h3>Something went wrong</h3>
+      <p id="errorMsg">An unexpected error occurred.</p>
+      <p style="margin-top:.75rem;"><a href="{{ url_for('build_step', step=5) }}">← Go back and try again</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+(function(){
+  const stages  = [0,1,2,3,4].map(i => document.getElementById('s'+i));
+  let cur = 0;
+
+  // Animate through stages every ~4 seconds
+  const advance = setInterval(() => {
+    if (cur < stages.length - 1) {
+      stages[cur].classList.remove('active');
+      stages[cur].classList.add('done');
+      cur++;
+      stages[cur].classList.add('active');
+    }
+  }, 4000);
+
+  // Actually call the AI
+  fetch("{{ url_for('run_ai') }}", { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      clearInterval(advance);
+      if (data.ok) {
+        // Mark all done
+        stages.forEach(s => { s.classList.remove('active'); s.classList.add('done'); });
+        setTimeout(() => { window.location = "{{ url_for('preview') }}"; }, 600);
+      } else {
+        showError(data.error || 'Unknown error');
+      }
+    })
+    .catch(err => {
+      clearInterval(advance);
+      showError(err.toString());
+    });
+
+  function showError(msg) {
+    document.getElementById('errorMsg').textContent = msg;
+    document.getElementById('errorBox').style.display = 'block';
+    stages.forEach(s => s.classList.remove('active'));
+  }
+})();
+</script>
+</body>
+</html>
